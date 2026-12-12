@@ -6,3 +6,12 @@ services:
       - "5433:5432"
     environment:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_HOST=${DB_HOST}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${POSTGRES_PASSWORD}
+      - LLAVE=%{LLAVE}
