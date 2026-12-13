@@ -11,7 +11,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DB_HOST=localhost
+      - DB_HOST=db
       - DB_USER=${DB_USER}
       - DB_PASSWORD=${POSTGRES_PASSWORD}
       - LLAVE=${LLAVE}
