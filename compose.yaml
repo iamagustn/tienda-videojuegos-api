@@ -2,6 +2,8 @@ services:
   db:
     image: postgres:18
     container_name: db
+    volumes:
+      - datos-db:/var/lib/postgresql 
     ports:
       - "5433:5432"
     environment:
@@ -15,3 +17,5 @@ services:
       - DB_USER=postgres
       - DB_PASSWORD=${POSTGRES_PASSWORD}
       - LLAVE=${LLAVE}
+volumes:
+  datos-db:
