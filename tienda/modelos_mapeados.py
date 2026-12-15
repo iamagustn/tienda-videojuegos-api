@@ -1,5 +1,5 @@
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy import create_engine, String
+from sqlalchemy import create_engine, String, CheckConstraint
 from tienda.configuracion import db_user, db_password, db_port, db_host
 
 # Creamos el engine que contendrá nuestra conexión a PostgreSQL
@@ -10,6 +10,7 @@ class Base(DeclarativeBase):
 
 class Producto(Base):
     __tablename__ = "productos"
+    __table_args__= (CheckConstraint("precio_centavos > 0"))
     id: Mapped[int] = mapped_column(primary_key=True)
     nombre: Mapped[str] = mapped_column(unique=True)
     precio_centavos: Mapped[int]
