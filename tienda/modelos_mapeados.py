@@ -10,7 +10,7 @@ class Base(DeclarativeBase):
 
 class Producto(Base):
     __tablename__ = "productos"
-    __table_args__= (CheckConstraint("precio_centavos > 0"))
+    __table_args__= (CheckConstraint("precio_centavos > 0"),)
     id: Mapped[int] = mapped_column(primary_key=True)
     nombre: Mapped[str] = mapped_column(unique=True)
     precio_centavos: Mapped[int]
