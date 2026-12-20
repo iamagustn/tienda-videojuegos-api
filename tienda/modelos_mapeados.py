@@ -14,7 +14,7 @@ class Producto(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     nombre: Mapped[str] = mapped_column(Text, unique=True)
     precio_centavos: Mapped[int]
-    categoria: Mapped[str | None]
+    categoria: Mapped[str | None] = mapped_column(Text)
 
     def __repr__(self):
         return f"Producto {self.id}: {self.nombre}, {self.precio_centavos / 100.0} Pesos"
@@ -22,7 +22,7 @@ class Producto(Base):
 class Usuario(Base):
     __tablename__ = "usuarios"
     id: Mapped[int] = mapped_column(primary_key=True)
-    nombre: Mapped[str] = mapped_column(Text)
+    nombre: Mapped[str]
     apellidos: Mapped[str]
     correo: Mapped[str] = mapped_column(unique=True)
     contrasena_hashed: Mapped[str] = mapped_column(String(255))
