@@ -1,9 +1,9 @@
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy import create_engine, String, CheckConstraint, Text, ForeignKey
-from tienda.configuracion import db_user, db_password, db_port, db_host
+from tienda.configuracion import db_user, db_password, db_port, db_host, db_name
 
 # Creamos el engine que contendrá nuestra conexión a PostgreSQL
-engine = create_engine(f"postgresql+psycopg://{db_user}:{db_password}@{db_host}:{db_port}/tienda", echo=False)
+engine = create_engine(f"postgresql+psycopg://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}", echo=False)
 
 class Base(DeclarativeBase):
     pass
