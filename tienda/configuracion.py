@@ -3,8 +3,10 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# Variables con valor por omisión
 db_port = os.getenv("DB_PORT", "5432")
 db_host = os.getenv("DB_HOST", "localhost")
+db_name = os.getenv("DB_NAME", "tienda")
 
 correo = os.getenv("CORREO")
 contrasena = os.getenv("CONTRASENA")
