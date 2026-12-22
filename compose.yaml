@@ -11,6 +11,7 @@ services:
       - POSTGRES_DB=tienda
   api:
     build: .
+    command: sh -c "alembic upgrade head && uvicorn tienda.main:app --host 0.0.0.0 --port 8000"
     ports:
       - "8000:8000"
     environment:
