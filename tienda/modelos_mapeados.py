@@ -33,6 +33,3 @@ class Venta(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     producto_id: Mapped[int] = mapped_column(ForeignKey("productos.id"))
     cantidad: Mapped[int]
-
-if __name__ == "__main__":
-    Base.metadata.create_all(engine)
