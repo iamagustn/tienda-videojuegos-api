@@ -1,6 +1,12 @@
 services:
   db:
     image: postgres:18
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 30s
     container_name: db
     volumes:
       - datos-db:/var/lib/postgresql 
@@ -11,6 +17,9 @@ services:
       - POSTGRES_DB=tienda
   api:
     build: .
+    depends_on:
+      db:
+        condition: service_healthy  
     command: sh -c "alembic upgrade head && uvicorn tienda.main:app --host 0.0.0.0 --port 8000"
     ports:
       - "8000:8000"
