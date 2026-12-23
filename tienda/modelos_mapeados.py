@@ -15,6 +15,7 @@ class Producto(Base):
     nombre: Mapped[str] = mapped_column(Text, unique=True)
     precio_centavos: Mapped[int]
     categoria: Mapped[str | None] = mapped_column(Text)
+    stock: Mapped[int] = mapped_column(server_default="0")
 
     def __repr__(self):
         return f"Producto {self.id}: {self.nombre}, {self.precio_centavos / 100.0} Pesos"
