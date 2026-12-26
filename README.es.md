@@ -44,8 +44,8 @@ Los precios se manejan en centavos: `9000` son $90.00.
 
 ## Requisitos previos
 
-- Python 3.10 o superior
-- PostgreSQL instalado y corriendo en tu computadora
+- Docker con Docker Compose
+- Python 3.10 o superior, solo para correr las pruebas
 
 ## Instalación
 
@@ -56,59 +56,53 @@ Los precios se manejan en centavos: `9000` son $90.00.
    cd tienda-videojuegos-api
    ```
 
-2. Crea un entorno virtual:
+2. Copia el archivo `.env.example`, renómbralo a `.env` y llénalo:
 
-   ```bash
-   python -m venv venv
-   ```
-
-   Y actívalo: en Windows con `venv\Scripts\activate` y en Linux o Mac con `source venv/bin/activate`.
-
-3. Instala las dependencias:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. Configura las variables de entorno: copia el archivo `.env.example`, renómbralo a `.env` y llénalo con tus datos.
-
-   - `DB_USER` y `DB_PASSWORD`: tu usuario y contraseña de PostgreSQL.
-   - `DB_PORT`: el puerto donde corre PostgreSQL. Si no lo pones, usa el 5432.
+   - `POSTGRES_PASSWORD`: la contraseña de la base de datos que crea Docker.
    - `LLAVE`: una cadena larga y aleatoria que se usa para firmar los tokens. Puedes generar una con `python -c "import secrets; print(secrets.token_hex(32))"`.
-   - `CORREO` y `CONTRASENA`: no son obligatorias, el programa funciona sin ellas.
 
-   Si falta `DB_USER`, `DB_PASSWORD` o `LLAVE`, el programa no arranca y te avisa cuál falta.
-
-5. En PostgreSQL crea dos bases de datos, `tienda` para la API y `tienda_test` para las pruebas. Puedes hacerlo desde pgAdmin o con psql:
-
-   ```sql
-   CREATE DATABASE tienda;
-   CREATE DATABASE tienda_test;
-   ```
-   Nota: `tienda_test` la crearan solo las pruebas
-
-6. Crea las tablas de la base `tienda`:
-
-   ```bash
-   python -m tienda.modelos_mapeados
-   ```
+   Las demás variables solo hacen falta para correr las pruebas.
 
 ## Cómo levantarlo
 
-Desde la carpeta del proyecto y con el entorno virtual activado, ejecuta:
+Desde la carpeta del proyecto, ejecuta:
 
 ```bash
-uvicorn tienda.main:app --reload
+docker compose up --build
 ```
+
+Esto levanta la base de datos y la API. Al arrancar el contenedor de la API, Alembic crea o actualiza las tablas, así que no tienes que crearlas a mano.
 
 La API queda corriendo en http://127.0.0.1:8000. Si entras a http://127.0.0.1:8000/docs puedes ver todos los endpoints y probar desde el navegador los que no piden token. Para los que sí lo piden usa Postman, Thunder Client o algo parecido, porque esa página no manda la cabecera `Authorization`.
 
 ## Cómo correr las pruebas
 
-Con el entorno virtual activado y PostgreSQL corriendo, ejecuta desde la carpeta del proyecto:
+Las pruebas corren fuera de Docker. Crea un entorno virtual:
+
+```bash
+python -m venv venv
+```
+
+Y actívalo: en Windows con `venv\Scripts\activate` y en Linux o Mac con `source venv/bin/activate`.
+
+Instala las dependencias:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+Las pruebas necesitan una base llamada `tienda_test`. Ellas crean y borran sus tablas, pero no la base. Con la base de Docker corriendo, puedes crearla con:
+
+```bash
+docker compose exec db createdb -U postgres tienda_test
+```
+
+Después, en `.env`, pon `DB_USER=postgres`, `DB_PORT=5433` y en `DB_PASSWORD` la misma contraseña que en `POSTGRES_PASSWORD`.
+
+Ahora ejecuta:
 
 ```bash
 pytest -v
 ```
 
-Las pruebas revisan, por ejemplo, que no te deje ver tu perfil sin token, que un producto que no existe responda 404 y que los ids inválidos respondan 422. Usan la base `tienda_test`: crean las tablas antes de cada prueba y las borran al terminar, así que no tocan los datos de la base `tienda`.
+Las pruebas revisan, por ejemplo, que no te deje ver tu perfil sin token, que un producto que no existe responda 404 y que los ids inválidos respondan 422. Como usan `tienda_test`, no tocan los datos de la base `tienda`.

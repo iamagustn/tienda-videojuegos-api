@@ -44,8 +44,8 @@ Prices are stored in cents: `9000` represents $90.00.
 
 ## Prerequisites
 
-- Python 3.10 or higher
-- PostgreSQL installed and running on your computer
+- Docker with Docker Compose
+- Python 3.10 or higher, only to run the tests
 
 ## Installation
 
@@ -56,61 +56,22 @@ Prices are stored in cents: `9000` represents $90.00.
    cd tienda-videojuegos-api
    ```
 
-2. Create a virtual environment:
+2. Copy the `.env.example` file, name the copy `.env`, and fill it in:
 
-   ```bash
-   python -m venv venv
-   ```
-
-   Activate it:
-
-   Windows:
-
-   ```bat
-   venv\Scripts\activate
-   ```
-
-   Linux or macOS:
-
-   ```bash
-   source venv/bin/activate
-   ```
-
-3. Install the dependencies:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. Set up the environment variables: copy the `.env.example` file, name the copy `.env`, and fill it in with your information.
-
-   - `DB_USER` and `DB_PASSWORD`: your PostgreSQL username and password.
-   - `DB_PORT`: the port on which PostgreSQL is running. If you do not specify it, the default port is 5432.
+   - `POSTGRES_PASSWORD`: the password for the database that Docker creates.
    - `LLAVE`: a long, random string used to sign tokens. You can generate one by running `python -c "import secrets; print(secrets.token_hex(32))"`.
-   - `CORREO` and `CONTRASENA`: these variables are optional. The application works without them.
 
-   If `DB_USER`, `DB_PASSWORD`, or `LLAVE` are missing, the application will not start and will inform you which variables are missing.
-
-5. In PostgreSQL, create two databases: `tienda` for the API and `tienda_test` for the tests. You can do this using pgAdmin or psql:
-
-   ```sql
-   CREATE DATABASE tienda;
-   CREATE DATABASE tienda_test;
-   ```
-
-6. Create the tables in the `tienda` database:
-
-   ```bash
-   python -m tienda.modelos_mapeados
-   ```
+   The other variables are only needed to run the tests.
 
 ## How to run it
 
-From the project directory, with the virtual environment activated, run:
+From the project directory, run:
 
 ```bash
-uvicorn tienda.main:app --reload
+docker compose up --build
 ```
+
+This starts the database and the API. When the API container starts, Alembic creates or updates the tables, so you do not need to create them yourself.
 
 The API will be running at http://127.0.0.1:8000.
 
@@ -120,12 +81,42 @@ For endpoints that require a token, use Postman, Thunder Client, or a similar to
 
 ## How to run the tests
 
-With the virtual environment activated and PostgreSQL running, run the following command from the project directory:
+The tests run outside Docker. Create a virtual environment and activate it:
+
+```bash
+python -m venv venv
+```
+
+Windows:
+
+```bat
+venv\Scripts\activate
+```
+
+Linux or macOS:
+
+```bash
+source venv/bin/activate
+```
+
+Install the dependencies:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+The tests need a database called `tienda_test`. They create and drop its tables, but not the database itself. With the Docker database running, you can create it with:
+
+```bash
+docker compose exec db createdb -U postgres tienda_test
+```
+
+Then, in `.env`, set `DB_USER=postgres`, `DB_PORT=5433`, and `DB_PASSWORD` to the same value as `POSTGRES_PASSWORD`.
+
+Now run:
 
 ```bash
 pytest -v
 ```
 
-The tests verify, for example, that users cannot access their profiles without a token, that requests for nonexistent products return a 404 status code, and that invalid IDs return a 422 status code.
-
-The tests use the `tienda_test` database. They create the tables before each test and drop them afterward, so the data in the `tienda` database remains unaffected.
+The tests verify, for example, that users cannot access their profiles without a token, that requests for nonexistent products return a 404 status code, and that invalid IDs return a 422 status code. Since they use `tienda_test`, the data in the `tienda` database remains unaffected.
