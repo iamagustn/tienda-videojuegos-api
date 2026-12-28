@@ -11,6 +11,6 @@ def verificar_salud(session = Depends(obtener_sesion)):
     try:
         session.execute(text("SELECT now()"))
     except OperationalError:
-        return HTTPException(status_code=503, detail="No fue posible concertase con la base")
+        raise HTTPException(status_code=503, detail="No fue posible conectarse con la base")
 
     return  {"estado": "ok"}
