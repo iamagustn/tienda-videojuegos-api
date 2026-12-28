@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import tienda.rutas.productos as productos
 import tienda.rutas.cuentas as cuentas
+import tienda.rutas.salud as salud
 import logging
 import uuid
 
@@ -45,6 +46,7 @@ def manejar_error_server(request, exc):
 
 app.include_router(productos.router)
 app.include_router(cuentas.router)
+app.include_router(salud.router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
