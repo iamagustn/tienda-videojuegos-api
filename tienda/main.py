@@ -35,14 +35,19 @@ def manejar_validacion(request, exc):
 
     return JSONResponse(status_code=422, content={"detail": " | ".join(mi_lista)})
 
-@app.exception_handler(Exception)
-def manejar_error_server(request, exc):
-    clave = str(uuid.uuid4())
-    logger.error("Ocurrio un error interno en el servidor: con la clave %s", clave, exc_info=exc)
-    return JSONResponse(status_code=500, content={
-        "detail": "Ocurrio un error interno en el servidor. Trabajaremos para mejorar el sistema.",
-        "id_error": clave
-    })
+@app.middleware("http")
+async def registrar_logs(request, call_next):
+    try:
+        respuesta = await call_next(request)
+    except Exception as exc:
+        clave = str(uuid.uuid4())
+        logger.error("Ocurrio un error interno en el servidor: con la clave %s", clave, exc_info=exc)
+        return JSONResponse(status_code=500, content={
+            "detail": "Ocurrio un error interno en el servidor. Trabajaremos para mejorar el sistema.",
+            "id_error": clave
+        })
+    
+    return respuesta
 
 app.include_router(productos.router)
 app.include_router(cuentas.router)
